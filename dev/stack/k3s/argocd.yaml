@@ -1,0 +1,33 @@
+# Installed by k3s on start-up.
+apiVersion: helm.cattle.io/v1
+kind: HelmChart
+metadata:
+  name: argocd
+  namespace: kube-system
+spec:
+  repo: https://argoproj.github.io/argo-helm
+  chart: argo-cd
+  version: 10.20.13
+  targetNamespace: argocd
+  createNamespace: true
+  valuesContent: |-
+    dex:
+      enabled: false
+    notifications:
+      enabled: false
+    applicationSet:
+      replicas: 0
+    configs:
+      params:
+        server.insecure: true
+      cm:
+        accounts.backstage: apiKey
+      rbac:
+        policy.csv: |
+          p, role:backstage, applications, get, payments/*, allow
+          p, role:backstage, applications, sync, payments/*, allow
+          g, backstage, role:backstage
+    server:
+      service:
+        type: NodePort
+        nodePortHttp: 30081

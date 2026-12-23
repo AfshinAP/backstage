@@ -1,0 +1,4 @@
+# Systems in the Backstage catalog that may use this project
+version: 1
+systems:
+  - system:default/payments

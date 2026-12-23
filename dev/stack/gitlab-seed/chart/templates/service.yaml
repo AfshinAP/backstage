@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-web
+  labels:
+    backstage.io/kubernetes-id: payments-web
+spec:
+  selector:
+    app: payments-web
+  ports:
+    - port: 80

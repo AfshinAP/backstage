@@ -1,0 +1,114 @@
+{
+  "realm": "backstage",
+  "enabled": true,
+  "sslRequired": "none",
+  "groups": [
+    {
+      "name": "platform-admins"
+    },
+    {
+      "name": "helm-values-editors"
+    },
+    {
+      "name": "others"
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "backstage-catalog",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "secret": "${BACKSTAGE_CLIENT_SECRET}",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "serviceAccountsEnabled": true,
+      "redirectUris": ["http://localhost:7007/api/auth/keycloak/handler/frame"],
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:3000/*"
+      },
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email",
+        "kc-admin-api"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Test",
+      "email": "alice@example.com",
+      "groups": ["/helm-values-editors"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "carol",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Carol",
+      "lastName": "Test",
+      "email": "carol@example.com",
+      "groups": ["/helm-values-editors"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "bob",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Test",
+      "email": "bob@example.com",
+      "groups": ["/others"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Test",
+      "email": "admin@example.com",
+      "groups": ["/platform-admins"],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${USER_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "service-account-backstage-catalog",
+      "enabled": true,
+      "serviceAccountClientId": "backstage-catalog",
+      "clientRoles": {
+        "realm-management": ["query-groups", "query-users", "view-users"]
+      }
+    }
+  ]
+}

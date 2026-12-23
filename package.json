@@ -20,7 +20,9 @@
     "lint": "backstage-cli repo lint --since origin/master",
     "lint:all": "backstage-cli repo lint",
     "prettier:check": "prettier --check .",
-    "new": "backstage-cli new"
+    "new": "backstage-cli new",
+    "stack:up": "node dev/stack/setup.mjs",
+    "stack:down": "docker compose -f dev/stack/docker-compose.yaml down"
   },
   "backstage": {
     "cli": {

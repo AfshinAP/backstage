@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: payments
+  namespace: argocd
+spec:
+  sourceRepos:
+    - http://gitlab:8929/group/payments.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: payments-prod
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
+---
+# No syncPolicy.automated: auto-sync would apply changes before the dry run.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: payments-prod
+  namespace: argocd
+spec:
+  project: payments
+  source:
+    repoURL: http://gitlab:8929/group/payments.git
+    targetRevision: main
+    path: chart
+    helm:
+      valueFiles:
+        - ../envs/prod/values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: payments-prod
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

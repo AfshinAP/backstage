@@ -1,0 +1,22 @@
+version: 1
+system: system:default/payments
+files:
+  - path: envs/prod/values.yaml
+    title: Production
+    argocd:
+      instance: primary
+      app: payments-prod
+    keys:
+      - path: [replicaCount]
+        title: Replicas
+        type: integer
+        minimum: 1
+        maximum: 5
+      - path: [image, tag]
+        title: Image tag
+        type: string
+        pattern: '^[\w.-]+$'
+      - path: [logLevel]
+        title: Log level
+        type: string
+        enum: [debug, info, warn, error]

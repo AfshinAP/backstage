@@ -1,0 +1,154 @@
+# Local services for trying the "Change Helm values" template and the Consul,
+# Vault and Kubernetes tabs.
+# Start with `yarn stack:up`, which also seeds them. See README.md.
+name: backstage-helm-stack
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.3
+    command: ['start-dev', '--import-realm']
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-}
+      # Used by placeholders in realm.json
+      BACKSTAGE_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:-}
+      USER_PASSWORD: ${USER_PASSWORD:-}
+    volumes:
+      - ./keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
+    ports:
+      - '127.0.0.1:8080:8080'
+    mem_limit: 1g
+    healthcheck:
+      test: ['CMD-SHELL', 'exec 3<>/dev/tcp/127.0.0.1/8080']
+      interval: 10s
+      retries: 30
+    networks:
+      stack:
+
+  gitlab:
+    image: gitlab/gitlab-ce:19.7.0-ce.0
+    hostname: gitlab
+    environment:
+      GITLAB_ROOT_PASSWORD: ${GITLAB_ROOT_PASSWORD:-}
+      # One hostname for the browser, Backstage and ArgoCD. Trimmed for memory.
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'http://gitlab:8929'
+        gitlab_rails['initial_root_password'] = ENV['GITLAB_ROOT_PASSWORD']
+        puma['worker_processes'] = 0
+        sidekiq['concurrency'] = 5
+        prometheus_monitoring['enable'] = false
+        registry['enable'] = false
+        gitlab_kas['enable'] = false
+        gitlab_pages['enable'] = false
+    volumes:
+      - gitlab-config:/etc/gitlab
+      - gitlab-logs:/var/log/gitlab
+      - gitlab-data:/var/opt/gitlab
+    ports:
+      - '127.0.0.1:8929:8929'
+    shm_size: 256m
+    mem_limit: 5g
+    healthcheck:
+      test: ['CMD', 'curl', '-fs', 'http://localhost:8929/-/readiness']
+      interval: 20s
+      timeout: 10s
+      start_period: 10m
+      retries: 30
+    networks:
+      stack:
+        # k3s/gitlab-dns.yaml points pods at this address
+        ipv4_address: 172.30.77.10
+
+  k3s:
+    image: rancher/k3s:v1.37.4-k3s1
+    # The name of the node. Without it, a new container would be a new node.
+    hostname: k3s
+    command:
+      - server
+      - --disable=traefik
+      - --disable=metrics-server
+      - --tls-san=localhost
+    # k3s runs containers itself, which needs a privileged container
+    privileged: true
+    tmpfs:
+      - /run
+      - /var/run
+    volumes:
+      - k3s-data:/var/lib/rancher/k3s
+      - ./k3s:/var/lib/rancher/k3s/server/manifests/stack:ro
+    ports:
+      - '127.0.0.1:8081:30081'
+      - '127.0.0.1:6443:6443'
+    mem_limit: 3g
+    healthcheck:
+      test: ['CMD', 'kubectl', 'get', '--raw=/readyz']
+      interval: 10s
+      retries: 60
+    networks:
+      stack:
+
+  consul:
+    image: hashicorp/consul:2.1.1
+    # A single server, so that keys are kept across restarts
+    command:
+      - agent
+      - -server
+      - -bootstrap-expect=1
+      - -node=consul
+      - -bind=127.0.0.1
+      - -client=0.0.0.0
+      - -ui
+    environment:
+      # Everything is denied without a token, as in production
+      CONSUL_LOCAL_CONFIG: >-
+        {"acl": {"enabled": true, "default_policy": "deny", "enable_token_persistence": true,
+        "tokens": {"initial_management": "${CONSUL_MANAGEMENT_TOKEN:-}",
+        "agent": "${CONSUL_MANAGEMENT_TOKEN:-}"}}}
+    volumes:
+      - consul-data:/consul/data
+    ports:
+      - '127.0.0.1:8500:8500'
+    mem_limit: 256m
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'curl -fs http://localhost:8500/v1/status/leader | grep -q :',
+        ]
+      interval: 10s
+      retries: 30
+    networks:
+      stack:
+
+  vault:
+    image: hashicorp/vault:2.2.3
+    # Development mode: unsealed, with a KV version 2 engine at `secret`, and
+    # everything in memory. `yarn stack:up` seeds it again after a restart.
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_ROOT_TOKEN:-}
+      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+    cap_add:
+      - IPC_LOCK
+    ports:
+      - '127.0.0.1:8200:8200'
+    mem_limit: 512m
+    healthcheck:
+      test:
+        ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:8200/v1/sys/health']
+      interval: 10s
+      retries: 30
+    networks:
+      stack:
+
+networks:
+  stack:
+    ipam:
+      config:
+        - subnet: 172.30.77.0/24
+
+volumes:
+  gitlab-config:
+  gitlab-logs:
+  gitlab-data:
+  k3s-data:
+  consul-data:

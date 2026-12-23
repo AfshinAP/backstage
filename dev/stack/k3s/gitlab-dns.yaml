@@ -1,0 +1,13 @@
+# Lets pods resolve `gitlab`, the compose service outside the cluster.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  gitlab.server: |
+    gitlab:53 {
+      hosts {
+        172.30.77.10 gitlab
+      }
+    }

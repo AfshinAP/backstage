@@ -1,0 +1,5 @@
+# Production values of the payments service
+replicaCount: 1 # change me with the Backstage template
+image:
+  tag: '1.30-alpine'
+logLevel: info

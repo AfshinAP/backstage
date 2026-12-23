@@ -1,0 +1,263 @@
+# The account that Backstage uses for the Kubernetes tab, and a workload that
+# alice must not see. Applied by k3s on start-up.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: backstage
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: payments-prod
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: billing-prod
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: backstage
+  namespace: backstage
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: backstage-token
+  namespace: backstage
+  annotations:
+    kubernetes.io/service-account.name: backstage
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: backstage-workloads
+rules:
+  - apiGroups: ['']
+    resources: [pods]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments, replicasets, statefulsets, daemonsets]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets, daemonsets]
+    verbs: [patch]
+  - apiGroups: ['']
+    resources: [pods/exec]
+    verbs: [get, create]
+  - apiGroups: ['']
+    resources: [pods/log]
+    verbs: [get]
+  # The types under "Other objects"
+  - apiGroups: ['']
+    resources: [services, configmaps, persistentvolumeclaims, serviceaccounts]
+    verbs: [get, list]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses, networkpolicies]
+    verbs: [get, list]
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list]
+  - apiGroups: [autoscaling]
+    resources: [horizontalpodautoscalers]
+    verbs: [get, list]
+  - apiGroups: [policy]
+    resources: [poddisruptionbudgets]
+    verbs: [get, list]
+  - apiGroups: ['']
+    resources: [secrets]
+    verbs: [get, list]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backstage-workloads
+  namespace: payments-prod
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: backstage-workloads
+subjects:
+  - kind: ServiceAccount
+    name: backstage
+    namespace: backstage
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backstage-workloads
+  namespace: billing-prod
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: backstage-workloads
+subjects:
+  - kind: ServiceAccount
+    name: backstage
+    namespace: backstage
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-api
+  namespace: billing-prod
+  labels:
+    backstage.io/kubernetes-id: billing-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: billing-api
+  template:
+    metadata:
+      labels:
+        app: billing-api
+        backstage.io/kubernetes-id: billing-api
+    spec:
+      containers:
+        - name: api
+          image: nginx:1.30-alpine
+---
+# Where the kubectl and k9s terminals of the Kubernetes tab run. Nobody else may
+# have access to it, because it has the accounts of all teams.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: backstage-terminals
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: backstage-terminals
+  namespace: backstage-terminals
+rules:
+  - apiGroups: ['']
+    resources: [pods]
+    verbs: [create, get, list, delete]
+  - apiGroups: ['']
+    resources: [pods/exec]
+    verbs: [get, create]
+  - apiGroups: ['']
+    resources: [secrets]
+    verbs: [create, patch, list, delete]
+  - apiGroups: ['']
+    resources: [serviceaccounts/token]
+    verbs: [create]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backstage-terminals
+  namespace: backstage-terminals
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: backstage-terminals
+subjects:
+  - kind: ServiceAccount
+    name: backstage
+    namespace: backstage
+---
+# Terminals only reach DNS and the API server, which k3s has on port 6443.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: api-server-only
+  namespace: backstage-terminals
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  egress:
+    - ports:
+        - { port: 53, protocol: UDP }
+        - { port: 53, protocol: TCP }
+      to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+    - ports:
+        - { port: 6443, protocol: TCP }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: payments-prod-view
+  namespace: backstage-terminals
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backstage-terminals-view
+  namespace: payments-prod
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: payments-prod-view
+    namespace: backstage-terminals
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: payments-prod-edit
+  namespace: backstage-terminals
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backstage-terminals-edit
+  namespace: payments-prod
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edit
+subjects:
+  - kind: ServiceAccount
+    name: payments-prod-edit
+    namespace: backstage-terminals
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: billing-prod-view
+  namespace: backstage-terminals
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backstage-terminals-view
+  namespace: billing-prod
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: view
+subjects:
+  - kind: ServiceAccount
+    name: billing-prod-view
+    namespace: backstage-terminals
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: billing-prod-edit
+  namespace: backstage-terminals
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: backstage-terminals-edit
+  namespace: billing-prod
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: edit
+subjects:
+  - kind: ServiceAccount
+    name: billing-prod-edit
+    namespace: backstage-terminals

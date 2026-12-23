@@ -1,0 +1,55 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: payments
+  title: Payments
+  annotations:
+    gitlab.com/project-slug: group/payments
+    gitlab.com/instance: gitlab:8929
+    helm-values/config-url: http://gitlab:8929/group/payments/-/blob/main/.backstage/helm-values.yaml
+spec:
+  owner: group:default/helm-values-editors
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: payments-web
+  annotations:
+    argocd/app-name: payments-prod
+    argocd/instance-name: primary
+    consul.io/kv-prefix: apps/payments-web
+    vault.io/secrets-path: apps/payments-web
+    backstage.io/kubernetes-id: payments-web
+    backstage.io/kubernetes-namespace: payments-prod
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/helm-values-editors
+  system: payments
+---
+# Owned by another group, so alice must not see it. admin can.
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: billing-api
+  annotations:
+    consul.io/kv-prefix: apps/billing-api
+    vault.io/secrets-path: apps/billing-api
+    backstage.io/kubernetes-id: billing-api
+    backstage.io/kubernetes-namespace: billing-prod
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:default/others
+  system: billing
+---
+# Owned by another group, so alice must not see it
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: billing
+  title: Billing
+  annotations:
+    helm-values/config-url: http://gitlab:8929/group/billing/-/blob/main/.backstage/helm-values.yaml
+spec:
+  owner: group:default/others
