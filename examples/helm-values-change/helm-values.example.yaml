@@ -1,0 +1,36 @@
+# Example of the file that each GitLab project keeps, for example at
+# .backstage/helm-values.yaml. The System points to it with the annotation
+#
+#   helm-values/config-url: https://<host>/<group>/<project>/-/blob/main/.backstage/helm-values.yaml
+#
+# The branch in that URL is the branch that is changed and deployed. Its name
+# must not contain a slash.
+#
+# Values are visible in the form, the merge request and the audit log.
+# Do not list keys that hold secrets.
+version: 1
+system: system:default/examples # must be the System with the annotation
+files:
+  - path: envs/prod/values.yaml
+    title: Production
+    argocd:
+      instance: primary # a name from argocd.appLocatorMethods in app-config.yaml
+      app: examples-prod # must be deployed from this GitLab project
+      # appNamespace: argocd
+    keys:
+      - path: [replicaCount]
+        title: Replicas
+        type: integer
+        minimum: 1
+        maximum: 10
+      - path: [image, tag]
+        title: Image tag
+        type: string
+        pattern: '^[\w.-]+$'
+      - path: [logLevel]
+        title: Log level
+        type: string
+        enum: [debug, info, warn, error]
+      - path: [ingress, enabled]
+        title: Ingress enabled
+        type: boolean

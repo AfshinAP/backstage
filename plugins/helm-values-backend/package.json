@@ -1,0 +1,51 @@
+{
+  "name": "@internal/backstage-plugin-helm-values-backend",
+  "version": "0.1.0",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "publishConfig": {
+    "access": "public",
+    "main": "dist/index.cjs.js",
+    "types": "dist/index.d.ts"
+  },
+  "backstage": {
+    "role": "backend-plugin",
+    "pluginId": "helm-values"
+  },
+  "scripts": {
+    "start": "backstage-cli package start",
+    "build": "backstage-cli package build",
+    "lint": "backstage-cli package lint",
+    "test": "backstage-cli package test",
+    "clean": "backstage-cli package clean",
+    "prepack": "backstage-cli package prepack",
+    "postpack": "backstage-cli package postpack"
+  },
+  "dependencies": {
+    "@backstage/backend-plugin-api": "^1.12.1",
+    "@backstage/catalog-client": "^1.16.5",
+    "@backstage/catalog-model": "^1.10.4",
+    "@backstage/errors": "^1.4.1",
+    "@backstage/integration": "^2.4.0",
+    "@backstage/plugin-catalog-node": "^4.0.0",
+    "@backstage/plugin-permission-common": "^0.9.14",
+    "@internal/backstage-plugin-helm-values-common": "workspace:^",
+    "@internal/backstage-plugin-scaffolder-approvals-common": "workspace:^",
+    "express": "^4.22.1",
+    "express-promise-router": "^4.1.0",
+    "yaml": "^2.9.1",
+    "zod": "^3.25.76 || ^4.0.0"
+  },
+  "devDependencies": {
+    "@backstage/backend-test-utils": "^1.13.0",
+    "@backstage/cli": "^0.37.0",
+    "@types/express": "^4.17.6",
+    "@types/supertest": "^2.0.12",
+    "supertest": "^6.2.4"
+  },
+  "files": [
+    "dist"
+  ]
+}

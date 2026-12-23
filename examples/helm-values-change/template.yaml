@@ -1,0 +1,277 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: helm-values-change
+  title: Change Helm values, Consul and Vault
+  description: Change approved Helm values, Consul keys and Vault secrets of a system, and deploy with ArgoCD
+  tags:
+    - helm
+    - argocd
+    - gitlab
+    - consul
+    - vault
+spec:
+  owner: group:default/platform-admins
+  type: operation
+
+  parameters:
+    - title: Jira ticket
+      required: [jiraTicket]
+      properties:
+        jiraTicket:
+          title: Jira ticket
+          type: string
+          description: Recorded in the audit log and the merge request. It is not looked up in Jira.
+          pattern: '^[A-Z][A-Z0-9]+-\d+$'
+          ui:autofocus: true
+          ui:placeholder: ABC-123
+    - title: System
+      required: [system]
+      properties:
+        system:
+          title: System
+          type: string
+          description: Only systems that you are allowed to change are listed.
+          ui:field: AccessibleSystemPicker
+    - title: Helm values
+      required: [values]
+      properties:
+        values:
+          title: Changed values
+          type: object
+          ui:field: HelmValuesEditor
+          ui:backstage:
+            review:
+              show: false
+          ui:options:
+            systemField: system
+    - title: Consul
+      required: [consul]
+      properties:
+        consul:
+          title: Consul changes
+          type: object
+          ui:field: ConsulChangesEditor
+          ui:backstage:
+            review:
+              show: false
+          ui:options:
+            systemField: system
+    # The values are not in the parameters, which are stored with the task. They
+    # are in the scaffolder secret `vaultChanges`.
+    - title: Vault
+      required: [vault]
+      properties:
+        vault:
+          title: Vault changes
+          type: object
+          ui:field: VaultChangesEditor
+          ui:backstage:
+            review:
+              show: false
+          ui:options:
+            systemField: system
+            requireChangeIn: [values, consul, vault]
+    # Only shows the changes as a diff. The same diff is made again in the
+    # backend for the approvers.
+    - title: Review changes
+      properties:
+        valuesDiff:
+          title: Helm values
+          type: object
+          ui:field: HelmValuesDiff
+          ui:backstage:
+            review:
+              show: false
+          ui:options:
+            changesField: values
+        consulDiff:
+          title: Consul changes
+          type: object
+          ui:field: ConsulChangesDiff
+          ui:backstage:
+            review:
+              show: false
+          ui:options:
+            changesField: consul
+        vaultDiff:
+          title: Vault changes
+          type: object
+          ui:field: VaultChangesDiff
+          ui:backstage:
+            review:
+              show: false
+          ui:options:
+            changesField: vault
+
+  steps:
+    # The system in values, consul and vault is the one that the changes were
+    # made for. Steps without changes are skipped. Nothing is written before all
+    # changes are checked and approved.
+    - id: audit
+      name: Record in the audit log
+      if: ${{ parameters.values.changes }}
+      action: helm-values:audit
+      input:
+        jiraTicket: ${{ parameters.jiraTicket }}
+        system: ${{ parameters.values.system }}
+        changes: ${{ parameters.values.changes }}
+
+    - id: consulCheck
+      name: Check the Consul changes
+      if: ${{ parameters.consul.changes }}
+      action: consul-kv:check
+      input:
+        jiraTicket: ${{ parameters.jiraTicket }}
+        system: ${{ parameters.consul.system }}
+        changes: ${{ parameters.consul.changes }}
+
+    - id: vaultCheck
+      name: Check the Vault changes
+      if: ${{ parameters.vault.changes }}
+      action: vault-kv:check
+      input:
+        jiraTicket: ${{ parameters.jiraTicket }}
+        system: ${{ parameters.vault.system }}
+        changes: ${{ parameters.vault.changes }}
+
+    - id: prepare
+      name: Check access and update the values
+      if: ${{ parameters.values.changes }}
+      action: helm-values:prepare
+      input:
+        jiraTicket: ${{ parameters.jiraTicket }}
+        system: ${{ parameters.values.system }}
+        changes: ${{ parameters.values.changes }}
+        targetPath: helm-values
+
+    # Everyone in `approvals` has to approve on the Approvals page. The systems
+    # are those of the changes, so that a request cannot name another one. See
+    # plugins/scaffolder-approvals-backend/README.md.
+    - id: approval
+      name: Wait for approval
+      action: approval:wait
+      input:
+        title: "[${{ parameters.jiraTicket }}] Change ${{ parameters.system | parseEntityRef | pick('name') }}"
+        approvals:
+          - name: Product owner
+            ownerOf:
+              - ${{ parameters.values.system }}
+              - ${{ parameters.consul.system }}
+              - ${{ parameters.vault.system }}
+          - name: Platform
+            groups: [group:default/platform-admins]
+        allowSelfApproval: false
+        timeout:
+          hours: 8
+        diffs:
+          - ${{ steps.prepare.output.diffs }}
+          - ${{ steps.consulCheck.output.diffs }}
+          - ${{ steps.vaultCheck.output.diffs }}
+
+    # Consul and Vault can have changed while the task was waiting. The merge
+    # step does the same check for the Helm values.
+    - id: consulRecheck
+      name: Check the Consul changes again
+      if: ${{ parameters.consul.changes }}
+      action: consul-kv:check
+      input:
+        jiraTicket: ${{ parameters.jiraTicket }}
+        system: ${{ parameters.consul.system }}
+        changes: ${{ parameters.consul.changes }}
+
+    - id: vaultRecheck
+      name: Check the Vault changes again
+      if: ${{ parameters.vault.changes }}
+      action: vault-kv:check
+      input:
+        jiraTicket: ${{ parameters.jiraTicket }}
+        system: ${{ parameters.vault.system }}
+        changes: ${{ parameters.vault.changes }}
+
+    - id: mergeRequest
+      name: Open the merge request
+      if: ${{ parameters.values.changes }}
+      action: publish:gitlab:merge-request
+      input:
+        repoUrl: ${{ steps.prepare.output.repoUrl }}
+        sourcePath: helm-values
+        commitAction: update
+        branchName: ${{ steps.prepare.output.branchName }}
+        targetBranchName: ${{ steps.prepare.output.targetBranch }}
+        removeSourceBranch: true
+        title: "[${{ parameters.jiraTicket }}] Change Helm values of ${{ parameters.values.system | parseEntityRef | pick('name') }}"
+        description: ${{ steps.prepare.output.description }}
+
+    - id: merge
+      name: Merge
+      if: ${{ parameters.values.changes }}
+      action: gitlab:merge-request:merge
+      input:
+        jiraTicket: ${{ parameters.jiraTicket }}
+        projectUrl: ${{ steps.prepare.output.projectUrl }}
+        mergeRequestUrl: ${{ steps.mergeRequest.output.mergeRequestUrl }}
+        baseCommit: ${{ steps.prepare.output.baseCommit }}
+        files: ${{ steps.prepare.output.files }}
+
+    - id: dryRun
+      name: ArgoCD dry run
+      if: ${{ parameters.values.changes }}
+      action: argocd:dry-run
+      input:
+        jiraTicket: ${{ parameters.jiraTicket }}
+        projectUrl: ${{ steps.prepare.output.projectUrl }}
+        targetBranch: ${{ steps.prepare.output.targetBranch }}
+        commit: ${{ steps.merge.output.mergeCommitSha }}
+        mergeRequestUrl: ${{ steps.mergeRequest.output.mergeRequestUrl }}
+        targets: ${{ steps.prepare.output.argocdTargets }}
+
+    # Before the sync, so that new pods start with the new config
+    - id: consulApply
+      name: Change Consul
+      if: ${{ parameters.consul.changes }}
+      action: consul-kv:apply
+      input:
+        changes: ${{ parameters.consul.changes }}
+        mergeRequestUrl: ${{ steps.mergeRequest.output.mergeRequestUrl }}
+
+    - id: vaultApply
+      name: Change Vault
+      if: ${{ parameters.vault.changes }}
+      action: vault-kv:apply
+      input:
+        changes: ${{ parameters.vault.changes }}
+        mergeRequestUrl: ${{ steps.mergeRequest.output.mergeRequestUrl }}
+
+    - id: sync
+      name: ArgoCD sync of the changed resources
+      if: ${{ parameters.values.changes }}
+      action: argocd:sync
+      input:
+        jiraTicket: ${{ parameters.jiraTicket }}
+        projectUrl: ${{ steps.prepare.output.projectUrl }}
+        targetBranch: ${{ steps.prepare.output.targetBranch }}
+        commit: ${{ steps.merge.output.mergeCommitSha }}
+        mergeRequestUrl: ${{ steps.mergeRequest.output.mergeRequestUrl }}
+        plans: ${{ steps.dryRun.output.plans }}
+
+  output:
+    links:
+      - title: Merge request
+        if: ${{ parameters.values.changes }}
+        url: ${{ steps.mergeRequest.output.mergeRequestUrl }}
+      - title: System
+        icon: catalog
+        entityRef: ${{ parameters.system }}
+    text:
+      - title: Approvals
+        content: ${{ steps.approval.output.summary }}
+      - title: ArgoCD
+        if: ${{ parameters.values.changes }}
+        content: ${{ steps.sync.output.summary }}
+      - title: Consul
+        if: ${{ parameters.consul.changes }}
+        content: ${{ steps.consulApply.output.summary }}
+      - title: Vault
+        if: ${{ parameters.vault.changes }}
+        content: ${{ steps.vaultApply.output.summary }}
