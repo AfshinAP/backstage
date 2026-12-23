@@ -328,6 +328,7 @@ permission:
 
     pluginsWithPermission:
       - catalog
+      - kubernetes
       - scaffolder
       - permission
       - backstage-community-argocd

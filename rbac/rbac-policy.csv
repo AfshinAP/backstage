@@ -27,6 +27,8 @@ p, role:default/vault-kv-admins, vault-kv.entity.destroy, use, allow
 g, group:default/platform-admins, role:default/vault-kv-admins
 g, group:default/helm-values-editors, role:default/kubernetes-workloads-operators
 p, role:default/kubernetes-workloads-admins, catalog-entity, read, allow
+p, role:default/kubernetes-workloads-admins, kubernetes.clusters.read, read, allow
+p, role:default/kubernetes-workloads-admins, kubernetes.resources.read, read, allow
 p, role:default/kubernetes-workloads-admins, kubernetes-workloads.entity.read, use, allow
 p, role:default/kubernetes-workloads-admins, kubernetes-workloads.entity.restart, use, allow
 p, role:default/kubernetes-workloads-admins, kubernetes-workloads.entity.exec, use, allow
