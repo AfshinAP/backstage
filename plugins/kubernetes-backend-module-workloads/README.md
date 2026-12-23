@@ -8,6 +8,14 @@ The tab itself has no editing. If set up, users also get terminals with `kubectl
 and `k9s`, limited to their namespaces. A System shows the workloads of all
 its Components.
 
+Platform admins can open **Topology** on a System and select the System itself
+or one of its member Components with a Kubernetes ID or label selector.
+The graph shows workloads for that deployment source. The app discovers the community Topology
+plugin from its frontend dependencies. It reads through the core Kubernetes
+backend using `kubernetes.clusters.read` and `kubernetes.resources.read`.
+These permissions apply across entities. The ownership-scoped operator role
+continues to use the **Kubernetes** tab.
+
 The core plugin provides the clusters, their credentials and the reading of
 workloads. Its own tab is replaced, because its logs, terminal and pod deletion
 need `kubernetes.proxy`. That permission opens everything that Backstage's

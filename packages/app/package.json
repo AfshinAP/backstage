@@ -16,6 +16,7 @@
   "dependencies": {
     "@backstage-community/plugin-argocd": "^3.3.0",
     "@backstage-community/plugin-rbac": "^3.0.0",
+    "@backstage-community/plugin-topology": "^3.2.0",
     "@backstage/cli": "^0.37.0",
     "@backstage/core-app-api": "^1.20.9",
     "@backstage/core-components": "^0.18.17",
@@ -50,6 +51,7 @@
     "@internal/backstage-plugin-kubernetes-workloads": "workspace:^",
     "@internal/backstage-plugin-scaffolder-approvals": "workspace:^",
     "@internal/backstage-plugin-vault-kv": "workspace:^",
+    "@internal/backstage-system-deployments-react": "workspace:^",
     "@material-ui/core": "^4.12.2",
     "@material-ui/icons": "^4.9.1",
     "react": "^18.0.2",

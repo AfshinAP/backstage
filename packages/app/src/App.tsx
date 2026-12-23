@@ -15,6 +15,7 @@ import vaultKvPlugin from '@internal/backstage-plugin-vault-kv';
 import { navModule } from './modules/nav';
 import { homeModule } from './modules/home';
 import { keycloakModule } from './modules/keycloak';
+import { systemTopology } from './modules/systemTopology';
 
 export default createApp({
   features: [
@@ -30,6 +31,7 @@ export default createApp({
     gitlabRepoPlugin,
     consulKvPlugin,
     kubernetesWorkloadsModule,
+    systemTopology,
     vaultKvPlugin,
     scaffolderApprovalsPlugin,
   ],

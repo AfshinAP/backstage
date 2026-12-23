@@ -24,6 +24,7 @@ metadata:
   # annotations:
   #   consul.io/kv-prefix: apps/example-website
   #   vault.io/secrets-path: apps/example-website
+  #   # Topology uses this ID to match the backstage.io/kubernetes-id workload label.
   #   backstage.io/kubernetes-id: example-website
   #   backstage.io/kubernetes-namespace: example-website
 spec:
