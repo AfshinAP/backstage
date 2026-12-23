@@ -4,6 +4,12 @@ apiVersion: backstage.io/v1alpha1
 kind: System
 metadata:
   name: examples
+  annotations:
+    # Uncomment to show the GitLab tab. See plugins/gitlab-repo-backend/README.md.
+    # gitlab.com/project-slug: my-group/my-project
+    # Replace with the GitLab project that holds the Helm values of this system.
+    # See examples/helm-values-change/helm-values.example.yaml for the file.
+    helm-values/config-url: https://gitlab.com/my-group/my-project/-/blob/main/.backstage/helm-values.yaml
 spec:
   owner: guests
 ---
@@ -12,6 +18,14 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: example-website
+  # Uncomment to show the Consul, Vault and Kubernetes tabs. See
+  # plugins/consul-kv-backend/README.md, plugins/vault-kv-backend/README.md and
+  # plugins/kubernetes-backend-module-workloads/README.md.
+  # annotations:
+  #   consul.io/kv-prefix: apps/example-website
+  #   vault.io/secrets-path: apps/example-website
+  #   backstage.io/kubernetes-id: example-website
+  #   backstage.io/kubernetes-namespace: example-website
 spec:
   type: website
   lifecycle: experimental

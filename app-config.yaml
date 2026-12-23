@@ -48,6 +48,7 @@ app:
               timeZone: Europe/Stockholm
             - label: TYO
               timeZone: Asia/Tokyo
+    - home-page-widget:home/random-joke: false
     - page:home:
         config:
           # path: /
@@ -65,11 +66,6 @@ app:
               height: 11
             - component: HomePageStarredEntities
               column: 4
-              row: 2
-              width: 4
-              height: 4
-            - component: HomePageRandomJoke
-              column: 8
               row: 2
               width: 4
               height: 4
@@ -139,6 +135,47 @@ integrations:
     # - host: ghe.example.net
     #   apiBaseUrl: https://ghe.example.net/api/v3
     #   token: ${GHE_TOKEN}
+  gitlab:
+    # Replace with your GitLab host. The token needs the `api` scope and must be
+    # allowed to merge to the target branches.
+    - host: gitlab.com
+      token: ${GITLAB_TOKEN}
+    ### Example for a self-managed GitLab instance:
+    # - host: gitlab.example.com
+    #   apiBaseUrl: https://gitlab.example.com/api/v4
+    #   token: ${GITLAB_TOKEN}
+
+# Used by the ArgoCD plugin and by the argocd:dry-run and argocd:sync actions.
+# The ArgoCD account needs `applications, get` and `applications, sync`.
+argocd:
+  appLocatorMethods:
+    - type: config
+      instances:
+        - name: primary
+          url: https://argocd.example.com
+          token: ${ARGOCD_AUTH_TOKEN}
+
+# Used by the Consul tab on Components. See plugins/consul-kv-backend/README.md.
+consul:
+  url: http://localhost:8500
+  # Needs write access to the folders below, and nothing else
+  token: ${CONSUL_HTTP_TOKEN}
+  # The folders that Components may use, by the owner of the Component
+  allowedPrefixes:
+    - prefix: apps/example-website
+      owners: [group:default/guests]
+
+# Used by the Vault tab on Components. See plugins/vault-kv-backend/README.md.
+vault:
+  url: http://localhost:8200
+  # Needs access to the folders below, and nothing else
+  token: ${VAULT_TOKEN}
+  # Path of the KV version 2 secret engine
+  secretEngine: secret
+  # The folders that Components may use, by the owner of the Component
+  allowedPaths:
+    - path: apps/example-website
+      owners: [group:default/guests]
 
 proxy:
   ### Example for how to add a proxy endpoint for the frontend.
@@ -160,10 +197,27 @@ techdocs:
     type: 'local' # Alternatives - 'googleGcs' or 'awsS3'. Read documentation for using alternatives.
 
 auth:
-  # see https://backstage.io/docs/auth/ to learn about auth providers
+  environment: development
+  # Tasks act with the login of the user who started them. It must last for as
+  # long as `approval:wait` steps wait, plus the steps after that. The most is 24
+  # hours, and the default is 1 hour.
+  backstageTokenExpiration: { hours: 24 }
   providers:
-    # See https://backstage.io/docs/auth/guest/provider
-    guest: {}
+    keycloak:
+      development:
+        clientId: backstage-catalog
+        clientSecret: ${KEYCLOAK_CLIENT_SECRET}
+        baseUrl: http://localhost:8080
+        realm: backstage
+        signIn:
+          resolvers:
+            # See the module documentation for more resolvers
+            - resolver: preferredUsernameMatchingUserEntityName
+              dangerouslyAllowSignInWithoutUserInCatalog: true
+  # see https://backstage.io/docs/auth/ to learn about auth providers
+  # providers:
+  #   # See https://backstage.io/docs/auth/guest/provider
+  #   guest: {}
   # see https://backstage.io/docs/ai/mcp-actions#client-id-metadata-documents
   # to learn more about client id metadata documents
   clientIdMetadataDocuments:
@@ -179,13 +233,28 @@ auth:
 
 scaffolder:
   # see https://backstage.io/docs/features/software-templates/configuration for software template options
+  # Tasks that wait for approval count too. The default is 10.
+  concurrentTasksLimit: 50
 
 catalog:
+  providers:
+    keycloakOrg:
+      default:
+        baseUrl: http://localhost:8080
+        loginRealm: backstage
+        realm: backstage
+        clientId: backstage-catalog
+        clientSecret: ${KEYCLOAK_CLIENT_SECRET}
+        schedule:
+          frequency:
+            minutes: 1
+          timeout:
+            minutes: 1
   import:
     entityFilename: catalog-info.yaml
     pullRequestBranchName: backstage-integration
   rules:
-    - allow: [Component, System, API, Resource, Location]
+    - allow: [Component, System, API, Resource, Location, User, Group, Domain]
   locations:
     # Local example data, file locations are relative to the backend process, typically `packages/backend`
     - type: file
@@ -194,6 +263,12 @@ catalog:
     # Local example template
     - type: file
       target: ../../examples/template/template.yaml
+      rules:
+        - allow: [Template]
+
+    # Changes Helm values in GitLab and deploys them with ArgoCD
+    - type: file
+      target: ../../examples/helm-values-change/template.yaml
       rules:
         - allow: [Template]
 
@@ -213,13 +288,54 @@ catalog:
     #   rules:
     #     - allow: [User, Group]
 
+# Used by the Kubernetes tab on Components and Systems.
+# See plugins/kubernetes-backend-module-workloads/README.md.
 kubernetes:
   # see https://backstage.io/docs/features/kubernetes/configuration for kubernetes configuration options
+  serviceLocatorMethod:
+    type: multiTenant
+  # What the tab needs. The service account needs no access to anything else.
+  objectTypes: [pods, deployments, replicasets, statefulsets, daemonsets]
+  clusterLocatorMethods:
+    - type: config
+      clusters:
+        - name: example
+          url: https://kubernetes.example.com
+          authProvider: serviceAccount
+          serviceAccountToken: ${KUBERNETES_TOKEN}
+          skipMetricsLookup: true
+
+kubernetesWorkloads:
+  # The types under "Other objects" can be changed with `objectTypes`, see
+  # plugins/kubernetes-backend-module-workloads/README.md
+  # The namespaces that Components may use, by the owner of the Component
+  allowedNamespaces:
+    - namespace: example-website
+      owners: [group:default/guests]
+  # Terminals with kubectl and k9s. The cluster has to be set up for them first,
+  # see plugins/kubernetes-backend-module-workloads/README.md
+  # cli:
+  #   namespace: backstage-terminals
 
 # see https://backstage.io/docs/permissions/getting-started for more on the permission framework
 permission:
   # setting this to `false` will disable permissions
   enabled: true
+  rbac:
+    admin:
+      users:
+        - name: group:default/platform-admins
+
+    pluginsWithPermission:
+      - catalog
+      - scaffolder
+      - permission
+      - backstage-community-argocd
+
+    # Paths are relative to the backend process, typically `packages/backend`
+    policies-csv-file: ../../rbac/rbac-policy.csv
+    conditionalPoliciesFile: ../../rbac/conditional-policies.yaml
+    policyFileReload: true
 
 # see https://backstage.io/docs/ai/mcp-actions for more details
 mcpActions:

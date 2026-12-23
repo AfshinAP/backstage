@@ -32,6 +32,11 @@ auth:
   providers:
     guest: {}
 
+permission:
+  rbac:
+    policies-csv-file: ./rbac/rbac-policy.csv
+    conditionalPoliciesFile: ./rbac/conditional-policies.yaml
+
 catalog:
   # Overrides the default list locations from app-config.yaml as these contain example data.
   # See https://backstage.io/docs/features/software-catalog/#adding-components-to-the-catalog for more details
@@ -45,6 +50,11 @@ catalog:
     # Local example template
     - type: file
       target: ./examples/template/template.yaml
+      rules:
+        - allow: [Template]
+
+    - type: file
+      target: ./examples/helm-values-change/template.yaml
       rules:
         - allow: [Template]
 

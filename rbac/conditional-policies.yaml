@@ -1,0 +1,172 @@
+# Members see the systems and components they own, plus what the portal needs
+# to show them the template.
+---
+result: CONDITIONAL
+roleEntityRef: role:default/helm-values-editors
+pluginId: catalog
+resourceType: catalog-entity
+permissionMapping:
+  - read
+conditions:
+  anyOf:
+    - rule: IS_ENTITY_OWNER
+      resourceType: catalog-entity
+      params:
+        claims:
+          - $ownerRefs
+    - rule: IS_ENTITY_KIND
+      resourceType: catalog-entity
+      params:
+        kinds:
+          - Template
+          - User
+          - Group
+# Members can change the Helm values of systems they own.
+---
+result: CONDITIONAL
+roleEntityRef: role:default/helm-values-editors
+pluginId: catalog
+resourceType: catalog-entity
+permissionMapping:
+  - name: helm-values.entity.update
+    action: use
+conditions:
+  rule: IS_ENTITY_OWNER
+  resourceType: catalog-entity
+  params:
+    claims:
+      - $ownerRefs
+# Members see their own tasks only.
+---
+result: CONDITIONAL
+roleEntityRef: role:default/helm-values-editors
+pluginId: scaffolder
+resourceType: scaffolder-task
+permissionMapping:
+  - read
+conditions:
+  rule: IS_TASK_OWNER
+  resourceType: scaffolder-task
+  params:
+    createdBy:
+      - $currentUser
+# Members use the GitLab tab of systems they own: they can commit to branches and
+# open merge requests. Merging needs role:default/gitlab-repo-maintainers.
+---
+result: CONDITIONAL
+roleEntityRef: role:default/gitlab-repo-developers
+pluginId: catalog
+resourceType: catalog-entity
+permissionMapping:
+  - name: gitlab-repo.entity.read
+    action: use
+  - name: gitlab-repo.entity.update
+    action: use
+conditions:
+  rule: IS_ENTITY_OWNER
+  resourceType: catalog-entity
+  params:
+    claims:
+      - $ownerRefs
+# Members use the Consul tab of components they own.
+---
+result: CONDITIONAL
+roleEntityRef: role:default/consul-kv-editors
+pluginId: catalog
+resourceType: catalog-entity
+permissionMapping:
+  - name: consul-kv.entity.read
+    action: use
+  - name: consul-kv.entity.create
+    action: use
+  - name: consul-kv.entity.update
+    action: use
+  - name: consul-kv.entity.delete
+    action: use
+conditions:
+  rule: IS_ENTITY_OWNER
+  resourceType: catalog-entity
+  params:
+    claims:
+      - $ownerRefs
+# Members use the Vault tab of components they own. Removing secrets for good
+# needs role:default/vault-kv-admins.
+---
+result: CONDITIONAL
+roleEntityRef: role:default/vault-kv-editors
+pluginId: catalog
+resourceType: catalog-entity
+permissionMapping:
+  - name: vault-kv.entity.read
+    action: use
+  - name: vault-kv.entity.reveal
+    action: use
+  - name: vault-kv.entity.create
+    action: use
+  - name: vault-kv.entity.update
+    action: use
+  - name: vault-kv.entity.delete
+    action: use
+conditions:
+  rule: IS_ENTITY_OWNER
+  resourceType: catalog-entity
+  params:
+    claims:
+      - $ownerRefs
+# Members use the Kubernetes tab of components they own. Remove the last
+# permission to keep them from opening a shell, which can read the secrets of a
+# pod. Seeing the values of Secrets needs role:default/kubernetes-workloads-admins.
+---
+result: CONDITIONAL
+roleEntityRef: role:default/kubernetes-workloads-operators
+pluginId: catalog
+resourceType: catalog-entity
+permissionMapping:
+  - name: kubernetes-workloads.entity.read
+    action: use
+  - name: kubernetes-workloads.entity.restart
+    action: use
+  - name: kubernetes-workloads.entity.exec
+    action: use
+conditions:
+  rule: IS_ENTITY_OWNER
+  resourceType: catalog-entity
+  params:
+    claims:
+      - $ownerRefs
+# The same members read logs, and see the other objects and YAML. This is a
+# separate entry because RBAC only stores 255 characters of permissions for each.
+# With more, it keeps the old policy and only writes an error to the log.
+---
+result: CONDITIONAL
+roleEntityRef: role:default/kubernetes-workloads-operators
+pluginId: catalog
+resourceType: catalog-entity
+permissionMapping:
+  - name: kubernetes-workloads.entity.logs
+    action: use
+  - name: kubernetes-workloads.entity.objects
+    action: use
+conditions:
+  rule: IS_ENTITY_OWNER
+  resourceType: catalog-entity
+  params:
+    claims:
+      - $ownerRefs
+# The same members use kubectl and k9s in the namespaces of components they own,
+# to look at everything but Secrets. Changing something there needs
+# `kubernetes-workloads.entity.kubectl-edit`, which also shows Secrets.
+---
+result: CONDITIONAL
+roleEntityRef: role:default/kubernetes-workloads-operators
+pluginId: catalog
+resourceType: catalog-entity
+permissionMapping:
+  - name: kubernetes-workloads.entity.kubectl-view
+    action: use
+conditions:
+  rule: IS_ENTITY_OWNER
+  resourceType: catalog-entity
+  params:
+    claims:
+      - $ownerRefs

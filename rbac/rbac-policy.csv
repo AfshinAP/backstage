@@ -1,0 +1,38 @@
+p, role:default/helm-values-editors, scaffolder-template, read, allow
+p, role:default/helm-values-editors, scaffolder-action, use, allow
+p, role:default/helm-values-editors, scaffolder.task.create, create, allow
+p, role:default/helm-values-editors, argocd.view.read, read, allow
+g, group:default/helm-values-editors, role:default/helm-values-editors
+p, role:default/gitlab-repo-maintainers, catalog-entity, read, allow
+p, role:default/gitlab-repo-maintainers, gitlab-repo.entity.read, use, allow
+p, role:default/gitlab-repo-maintainers, gitlab-repo.entity.update, use, allow
+p, role:default/gitlab-repo-maintainers, gitlab-repo.entity.merge, use, allow
+g, group:default/helm-values-editors, role:default/gitlab-repo-developers
+g, group:default/platform-admins, role:default/gitlab-repo-maintainers
+g, group:default/helm-values-editors, role:default/consul-kv-editors
+p, role:default/consul-kv-admins, catalog-entity, read, allow
+p, role:default/consul-kv-admins, consul-kv.entity.read, use, allow
+p, role:default/consul-kv-admins, consul-kv.entity.create, use, allow
+p, role:default/consul-kv-admins, consul-kv.entity.update, use, allow
+p, role:default/consul-kv-admins, consul-kv.entity.delete, use, allow
+g, group:default/platform-admins, role:default/consul-kv-admins
+g, group:default/helm-values-editors, role:default/vault-kv-editors
+p, role:default/vault-kv-admins, catalog-entity, read, allow
+p, role:default/vault-kv-admins, vault-kv.entity.read, use, allow
+p, role:default/vault-kv-admins, vault-kv.entity.reveal, use, allow
+p, role:default/vault-kv-admins, vault-kv.entity.create, use, allow
+p, role:default/vault-kv-admins, vault-kv.entity.update, use, allow
+p, role:default/vault-kv-admins, vault-kv.entity.delete, use, allow
+p, role:default/vault-kv-admins, vault-kv.entity.destroy, use, allow
+g, group:default/platform-admins, role:default/vault-kv-admins
+g, group:default/helm-values-editors, role:default/kubernetes-workloads-operators
+p, role:default/kubernetes-workloads-admins, catalog-entity, read, allow
+p, role:default/kubernetes-workloads-admins, kubernetes-workloads.entity.read, use, allow
+p, role:default/kubernetes-workloads-admins, kubernetes-workloads.entity.restart, use, allow
+p, role:default/kubernetes-workloads-admins, kubernetes-workloads.entity.exec, use, allow
+p, role:default/kubernetes-workloads-admins, kubernetes-workloads.entity.logs, use, allow
+p, role:default/kubernetes-workloads-admins, kubernetes-workloads.entity.objects, use, allow
+p, role:default/kubernetes-workloads-admins, kubernetes-workloads.entity.reveal, use, allow
+p, role:default/kubernetes-workloads-admins, kubernetes-workloads.entity.kubectl-view, use, allow
+p, role:default/kubernetes-workloads-admins, kubernetes-workloads.entity.kubectl-edit, use, allow
+g, group:default/platform-admins, role:default/kubernetes-workloads-admins
