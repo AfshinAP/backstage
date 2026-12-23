@@ -41,6 +41,7 @@
     "@backstage/plugin-catalog-react": "^4.1.0",
     "@backstage/plugin-permission-react": "^0.5.8",
     "@internal/backstage-plugin-argocd-operations-common": "workspace:^",
+    "@internal/backstage-system-deployments-react": "workspace:^",
     "@material-ui/core": "^4.12.2",
     "react-use": "^17.2.4"
   },

@@ -4,6 +4,10 @@ The frontend and backend modules extend `backstage-community-argocd`. They share
 
 ## Access
 
+Open **Deployment Summary** or **Deployment Lifecycle** on a System. The
+deployment source selector lists the System and its member Components that
+have Argo CD annotations. Viewing and syncing use the selected entity.
+
 The backend resolves the entity with the signed-in user's credentials and matches applications by `argocd/app-name` or `argocd/app-selector`. The instance, project and application namespace annotations restrict the matches. Users select one matched application at a time.
 
 - Refresh requires catalog read access and `argocd.view.read`.

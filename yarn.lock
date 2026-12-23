@@ -5927,6 +5927,7 @@ __metadata:
     "@backstage/plugin-catalog-react": "npm:^4.1.0"
     "@backstage/plugin-permission-react": "npm:^0.5.8"
     "@internal/backstage-plugin-argocd-operations-common": "workspace:^"
+    "@internal/backstage-system-deployments-react": "workspace:^"
     "@material-ui/core": "npm:^4.12.2"
     "@testing-library/dom": "npm:^10.0.0"
     "@testing-library/jest-dom": "npm:^6.0.0"
@@ -6439,6 +6440,21 @@ __metadata:
     react-use: "npm:^17.2.4"
   peerDependencies:
     react: ^16.13.1 || ^17.0.0 || ^18.0.0
+  languageName: unknown
+  linkType: soft
+
+"@internal/backstage-system-deployments-react@workspace:^, @internal/backstage-system-deployments-react@workspace:plugins/system-deployments-react":
+  version: 0.0.0-use.local
+  resolution: "@internal/backstage-system-deployments-react@workspace:plugins/system-deployments-react"
+  dependencies:
+    "@backstage/catalog-model": "npm:^1.10.4"
+    "@backstage/cli": "npm:^0.37.0"
+    "@backstage/core-components": "npm:^0.18.17"
+    "@backstage/frontend-plugin-api": "npm:^1.1.0"
+    "@backstage/plugin-catalog-react": "npm:^4.1.0"
+    "@material-ui/core": "npm:^4.12.2"
+  peerDependencies:
+    react: ^18.0.0
   languageName: unknown
   linkType: soft
 
