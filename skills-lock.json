@@ -1,0 +1,47 @@
+{
+  "skills": {
+    "backend-plugin-development": {
+      "computedHash": "8960c38d7d074e8acfeeee7feca1f342427b9ebe5b0e668263d2a54989acc2d7",
+      "source": "backstage.io",
+      "sourceType": "well-known",
+      "sourceUrl": "https://backstage.io",
+      "wellKnownDigest": "sha256:ca6d732d3faa372b3515bf355a73e06bc6b1987415aaefd4642a04b480ef9d40"
+    },
+    "frontend-plugin-development": {
+      "computedHash": "ec6ef0e6e78cf3d5d915dd80ddf3053510d9a577cbbd0a558a2d31b2f8ce044b",
+      "source": "backstage.io",
+      "sourceType": "well-known",
+      "sourceUrl": "https://backstage.io",
+      "wellKnownDigest": "sha256:5cab040b07beb566d941c35661d361b217550e76193a4856765586f25ad8428a"
+    },
+    "mui-to-bui-migration": {
+      "computedHash": "0d8565b0ac85957883dd7064e339938c9696f7921baef5a8a262d5931ab4546b",
+      "source": "backstage.io",
+      "sourceType": "well-known",
+      "sourceUrl": "https://backstage.io",
+      "wellKnownDigest": "sha256:63a75d1b1af02c97cfb38b1f29a41074c60b913e59c59eec6b56b0ac414bec29"
+    },
+    "new-frontend-system-migration": {
+      "computedHash": "c5f197628ad8a580d540b7341430e8386e66ec3a4395c8a8c58df94de0ed7a15",
+      "source": "backstage.io",
+      "sourceType": "well-known",
+      "sourceUrl": "https://backstage.io",
+      "wellKnownDigest": "sha256:993f691c79b182a0613871e5dc82e458a1a8034a6115bc80ebae3940946e7db5"
+    },
+    "onboard-to-openapi-server": {
+      "computedHash": "7615c6541fa696a5f0e8599a967d6a5e30547241e3f7022e71971d826fcdca53",
+      "source": "backstage.io",
+      "sourceType": "well-known",
+      "sourceUrl": "https://backstage.io",
+      "wellKnownDigest": "sha256:eba37a0f04539ed52a5df45409b745c4c60536ceb6226d237fede77fff2139ad"
+    },
+    "plugin-analytics-instrumentation": {
+      "computedHash": "751f1442665fc61d0b69d50710a6048556ddfd966662155cd2a60038a504c22c",
+      "source": "backstage.io",
+      "sourceType": "well-known",
+      "sourceUrl": "https://backstage.io",
+      "wellKnownDigest": "sha256:093a0e74d9fdf18fab697c5e7857f9dbdeb45b0f53ea36c7d1e6cc1bcd9fd357"
+    }
+  },
+  "version": 2
+}
