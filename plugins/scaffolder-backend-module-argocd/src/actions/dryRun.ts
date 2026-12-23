@@ -1,9 +1,13 @@
 import type { AuditorService } from '@backstage/backend-plugin-api';
 import { createTemplateAction } from '@backstage/plugin-scaffolder-node';
-import { formatResource, getOutOfSync, hasAutoSync } from '../appChecks';
-import type { ArgoCdClient } from '../ArgoCdClient';
+import {
+  formatResource,
+  getOutOfSync,
+  hasAutoSync,
+} from '@internal/backstage-plugin-argocd-operations-node';
+import type { ArgoCdClient } from '@internal/backstage-plugin-argocd-operations-node';
 import { runSync, waitForCommit } from '../operations';
-import type { ArgoPlan } from '../types';
+import type { ArgoPlan } from '@internal/backstage-plugin-argocd-operations-node';
 import { audited } from './audited';
 import { commonInput, plans as plansSchema, targetShape } from './schemas';
 

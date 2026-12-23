@@ -5,9 +5,13 @@ import {
   hasAutoSync,
   isComparedTo,
   isMultiSource,
-} from './appChecks';
-import type { ArgoCdClient } from './ArgoCdClient';
-import type { ArgoApplication, ArgoPlan, ArgoTarget } from './types';
+} from '@internal/backstage-plugin-argocd-operations-node';
+import type { ArgoCdClient } from '@internal/backstage-plugin-argocd-operations-node';
+import type {
+  ArgoApplication,
+  ArgoPlan,
+  ArgoTarget,
+} from '@internal/backstage-plugin-argocd-operations-node';
 
 export type RunContext = {
   client: ArgoCdClient;

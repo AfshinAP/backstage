@@ -1,7 +1,7 @@
 import { mockServices } from '@backstage/backend-test-utils';
 import { ConfigReader } from '@backstage/config';
 import { createMockActionContext } from '@backstage/plugin-scaffolder-node-test-utils';
-import { ArgoCdClient } from '../ArgoCdClient';
+import { ArgoCdClient } from '@internal/backstage-plugin-argocd-operations-node';
 import { createArgocdDryRunAction } from './dryRun';
 import { createArgocdSyncAction } from './sync';
 

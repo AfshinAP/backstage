@@ -10,6 +10,7 @@ import type { ArgoApplication, ArgoResource, ArgoTarget } from './types';
 
 export type SyncRequest = {
   dryRun: boolean;
+  infos?: { name: string; value: string }[];
   resources: ArgoResource[];
   revision?: string;
   revisions?: string[];

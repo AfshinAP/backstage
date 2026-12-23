@@ -1,3 +1,12 @@
+import type {
+  ArgoResource,
+  ArgoTarget,
+} from '@internal/backstage-plugin-argocd-operations-common';
+
+export type {
+  ArgoResource,
+  ArgoTarget,
+} from '@internal/backstage-plugin-argocd-operations-common';
 import type { Application } from '@backstage-community/plugin-argocd-common';
 
 /** Fields of the ArgoCD API that the community types leave out. */
@@ -16,19 +25,6 @@ export type ArgoResourceStatus = ArgoResource & {
   status?: string;
   hook?: boolean;
   requiresPruning?: boolean;
-};
-
-export type ArgoResource = {
-  group?: string;
-  kind: string;
-  name: string;
-  namespace?: string;
-};
-
-export type ArgoTarget = {
-  instance: string;
-  app: string;
-  appNamespace?: string;
 };
 
 /** What a dry run checked, and therefore what a sync is allowed to apply. */

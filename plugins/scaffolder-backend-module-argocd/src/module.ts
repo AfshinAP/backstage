@@ -5,7 +5,7 @@ import {
 import { scaffolderActionsExtensionPoint } from '@backstage/plugin-scaffolder-node';
 import { createArgocdDryRunAction } from './actions/dryRun';
 import { createArgocdSyncAction } from './actions/sync';
-import { ArgoCdClient } from './ArgoCdClient';
+import { ArgoCdClient } from '@internal/backstage-plugin-argocd-operations-node';
 
 /** Adds ArgoCD dry run and selective sync actions to the scaffolder. */
 export const scaffolderModuleArgocd = createBackendModule({
