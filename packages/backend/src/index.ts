@@ -85,6 +85,9 @@ backend.add(import('@backstage/plugin-signals-backend'));
 backend.add(import('@backstage/plugin-mcp-actions-backend'));
 
 // argocd plugin
+backend.add(
+  import('@internal/backstage-plugin-argocd-backend-module-operations'),
+);
 backend.add(import('@backstage-community/plugin-argocd-backend'));
 
 // GitLab tab on System pages: Web IDE and merge requests

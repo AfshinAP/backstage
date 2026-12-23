@@ -5891,6 +5891,77 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@internal/backstage-plugin-argocd-backend-module-operations@workspace:^, @internal/backstage-plugin-argocd-backend-module-operations@workspace:plugins/argocd-backend-module-operations":
+  version: 0.0.0-use.local
+  resolution: "@internal/backstage-plugin-argocd-backend-module-operations@workspace:plugins/argocd-backend-module-operations"
+  dependencies:
+    "@backstage-community/plugin-argocd-backend": "npm:^1.9.0"
+    "@backstage-community/plugin-argocd-common": "npm:^1.20.0"
+    "@backstage-community/plugin-argocd-node": "npm:^1.6.0"
+    "@backstage/backend-plugin-api": "npm:^1.12.1"
+    "@backstage/backend-test-utils": "npm:^1.13.0"
+    "@backstage/cli": "npm:^0.37.0"
+    "@backstage/errors": "npm:^1.4.1"
+    "@backstage/plugin-catalog-node": "npm:^4.0.0"
+    "@backstage/plugin-permission-common": "npm:^0.9.14"
+    "@internal/backstage-plugin-argocd-operations-common": "workspace:^"
+    "@internal/backstage-plugin-argocd-operations-node": "workspace:^"
+    "@types/express": "npm:^4.17.6"
+    "@types/supertest": "npm:^2.0.12"
+    express: "npm:^4.22.1"
+    express-promise-router: "npm:^4.1.0"
+    supertest: "npm:^6.2.4"
+    zod: "npm:^4.6.7"
+  languageName: unknown
+  linkType: soft
+
+"@internal/backstage-plugin-argocd-module-operations@workspace:^, @internal/backstage-plugin-argocd-module-operations@workspace:plugins/argocd-module-operations":
+  version: 0.0.0-use.local
+  resolution: "@internal/backstage-plugin-argocd-module-operations@workspace:plugins/argocd-module-operations"
+  dependencies:
+    "@backstage-community/plugin-argocd": "npm:^3.3.0"
+    "@backstage/catalog-model": "npm:^1.10.4"
+    "@backstage/cli": "npm:^0.37.0"
+    "@backstage/frontend-plugin-api": "npm:^1.1.0"
+    "@backstage/frontend-test-utils": "npm:^1.0.1"
+    "@backstage/plugin-catalog-react": "npm:^4.1.0"
+    "@backstage/plugin-permission-react": "npm:^0.5.8"
+    "@internal/backstage-plugin-argocd-operations-common": "workspace:^"
+    "@material-ui/core": "npm:^4.12.2"
+    "@testing-library/dom": "npm:^10.0.0"
+    "@testing-library/jest-dom": "npm:^6.0.0"
+    "@testing-library/react": "npm:^16.0.0"
+    "@testing-library/user-event": "npm:^14.0.0"
+    react: "npm:^16.13.1 || ^17.0.0 || ^18.0.0"
+    react-use: "npm:^17.2.4"
+  peerDependencies:
+    react: ^16.13.1 || ^17.0.0 || ^18.0.0
+  languageName: unknown
+  linkType: soft
+
+"@internal/backstage-plugin-argocd-operations-common@workspace:^, @internal/backstage-plugin-argocd-operations-common@workspace:plugins/argocd-operations-common":
+  version: 0.0.0-use.local
+  resolution: "@internal/backstage-plugin-argocd-operations-common@workspace:plugins/argocd-operations-common"
+  dependencies:
+    "@backstage/cli": "npm:^0.37.0"
+    "@backstage/plugin-permission-common": "npm:^0.9.14"
+  languageName: unknown
+  linkType: soft
+
+"@internal/backstage-plugin-argocd-operations-node@workspace:^, @internal/backstage-plugin-argocd-operations-node@workspace:plugins/argocd-operations-node":
+  version: 0.0.0-use.local
+  resolution: "@internal/backstage-plugin-argocd-operations-node@workspace:plugins/argocd-operations-node"
+  dependencies:
+    "@backstage-community/plugin-argocd-common": "npm:^1.20.0"
+    "@backstage-community/plugin-argocd-node": "npm:^1.6.0"
+    "@backstage/backend-plugin-api": "npm:^1.12.1"
+    "@backstage/cli": "npm:^0.37.0"
+    "@backstage/config": "npm:^1.3.12"
+    "@backstage/errors": "npm:^1.4.1"
+    "@internal/backstage-plugin-argocd-operations-common": "workspace:^"
+  languageName: unknown
+  linkType: soft
+
 "@internal/backstage-plugin-consul-kv-backend@workspace:^, @internal/backstage-plugin-consul-kv-backend@workspace:plugins/consul-kv-backend":
   version: 0.0.0-use.local
   resolution: "@internal/backstage-plugin-consul-kv-backend@workspace:plugins/consul-kv-backend"
@@ -6241,8 +6312,6 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@internal/backstage-plugin-scaffolder-backend-module-argocd@workspace:plugins/scaffolder-backend-module-argocd"
   dependencies:
-    "@backstage-community/plugin-argocd-common": "npm:^1.20.0"
-    "@backstage-community/plugin-argocd-node": "npm:^1.6.0"
     "@backstage/backend-plugin-api": "npm:^1.12.1"
     "@backstage/backend-test-utils": "npm:^1.13.0"
     "@backstage/cli": "npm:^0.37.0"
@@ -6252,6 +6321,7 @@ __metadata:
     "@backstage/plugin-scaffolder-node": "npm:^2.0.0"
     "@backstage/plugin-scaffolder-node-test-utils": "npm:^0.3.18"
     "@backstage/types": "npm:^1.2.3"
+    "@internal/backstage-plugin-argocd-operations-node": "workspace:^"
     zod: "npm:^4.6.7"
   languageName: unknown
   linkType: soft
@@ -14787,6 +14857,7 @@ __metadata:
     "@backstage/plugin-techdocs-module-addons-contrib": "npm:^1.2.1"
     "@backstage/plugin-user-settings": "npm:^0.9.10"
     "@backstage/ui": "npm:^0.20.1"
+    "@internal/backstage-plugin-argocd-module-operations": "workspace:^"
     "@internal/backstage-plugin-consul-kv": "workspace:^"
     "@internal/backstage-plugin-gitlab-repo": "workspace:^"
     "@internal/backstage-plugin-helm-values": "workspace:^"
@@ -15459,6 +15530,7 @@ __metadata:
     "@backstage/plugin-signals-backend": "npm:^0.3.22"
     "@backstage/plugin-techdocs-backend": "npm:^2.5.0"
     "@backstage/plugin-user-settings-backend": "npm:^0.4.10"
+    "@internal/backstage-plugin-argocd-backend-module-operations": "workspace:^"
     "@internal/backstage-plugin-consul-kv-backend": "workspace:^"
     "@internal/backstage-plugin-gitlab-repo-backend": "workspace:^"
     "@internal/backstage-plugin-helm-values-backend": "workspace:^"

@@ -50,6 +50,7 @@
     "@backstage/plugin-signals-backend": "^0.3.22",
     "@backstage/plugin-techdocs-backend": "^2.5.0",
     "@backstage/plugin-user-settings-backend": "^0.4.10",
+    "@internal/backstage-plugin-argocd-backend-module-operations": "workspace:^",
     "@internal/backstage-plugin-consul-kv-backend": "workspace:^",
     "@internal/backstage-plugin-gitlab-repo-backend": "workspace:^",
     "@internal/backstage-plugin-helm-values-backend": "workspace:^",

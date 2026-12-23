@@ -43,6 +43,7 @@
     "@backstage/plugin-techdocs-module-addons-contrib": "^1.2.1",
     "@backstage/plugin-user-settings": "^0.9.10",
     "@backstage/ui": "^0.20.1",
+    "@internal/backstage-plugin-argocd-module-operations": "workspace:^",
     "@internal/backstage-plugin-consul-kv": "workspace:^",
     "@internal/backstage-plugin-gitlab-repo": "workspace:^",
     "@internal/backstage-plugin-helm-values": "workspace:^",

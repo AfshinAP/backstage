@@ -3,6 +3,7 @@ import catalogPlugin from '@backstage/plugin-catalog/alpha';
 import argocdPlugin, {
   argocdTranslationsModule,
 } from '@backstage-community/plugin-argocd';
+import argoOperations from '@internal/backstage-plugin-argocd-module-operations';
 import rbacPlugin from '@backstage-community/plugin-rbac';
 import consulKvPlugin from '@internal/backstage-plugin-consul-kv';
 import gitlabRepoPlugin from '@internal/backstage-plugin-gitlab-repo';
@@ -23,6 +24,7 @@ export default createApp({
     keycloakModule,
     rbacPlugin,
     argocdPlugin,
+    argoOperations,
     argocdTranslationsModule,
     helmValuesPlugin,
     gitlabRepoPlugin,

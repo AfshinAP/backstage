@@ -36,3 +36,7 @@ p, role:default/kubernetes-workloads-admins, kubernetes-workloads.entity.reveal,
 p, role:default/kubernetes-workloads-admins, kubernetes-workloads.entity.kubectl-view, use, allow
 p, role:default/kubernetes-workloads-admins, kubernetes-workloads.entity.kubectl-edit, use, allow
 g, group:default/platform-admins, role:default/kubernetes-workloads-admins
+p, role:default/argocd-sync, catalog-entity, read, allow
+p, role:default/argocd-sync, argocd.view.read, read, allow
+p, role:default/argocd-sync, argocd.application.sync, update, allow
+g, group:default/platform-admins, role:default/argocd-sync
